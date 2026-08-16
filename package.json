@@ -1,0 +1,9 @@
+{
+  "name": "shintaku",
+  "version": "1.0.0",
+  "description": "Shintaku - Your Cosmic Genesis. An AI-powered personal creation myth experience.",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

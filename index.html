@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#030308">
+<title>神託 SHINTAKU — Your Cosmic Genesis</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;700;800&family=Noto+Serif+JP:wght@300;400;500;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+:root {
+  --void: #030308;
+  --deep: #07071a;
+  --veil: #0f0f22;
+  --sacred-gold: #c9a961;
+  --pale-gold: #e8d19a;
+  --bright-gold: #f3dca0;
+  --faint-gold: #6b5a38;
+  --moonlight: #f4f0e0;
+  --mist: #8a8575;
+  --dim: #4a4738;
+  --crimson: #8b2942;
+  --celestial: #4a5888;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100vh;
+  background: var(--void);
+  color: var(--moonlight);
+  font-family: 'Noto Serif JP', serif;
+  overflow: hidden;
+  position: fixed;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: pan-y;
+}
+
+#three-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+#vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.6) 100%);
+}
+
+#grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ========== FIXED UI CORNERS ========== */
+.corner-mark {
+  position: fixed;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.5em;
+  color: var(--faint-gold);
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.7;
+}
+.corner-tl { top: calc(env(safe-area-inset-top) + 18px); left: 20px; }
+.corner-tr { top: calc(env(safe-area-inset-top) + 18px); right: 20px; }
+.corner-bl { bottom: calc(env(safe-area-inset-bottom) + 18px); left: 20px; }
+.corner-br { bottom: calc(env(safe-area-inset-bottom) + 18px); right: 20px; }
+
+/* ========== AUDIO TOGGLE ========== */
+#audio-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  background: rgba(10, 10, 25, 0.5);
+  border: 1px solid var(--faint-gold);
+  border-radius: 50%;
+  color: var(--sacred-gold);
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.4s var(--ease);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#audio-toggle:hover, #audio-toggle:active {
+  border-color: var(--sacred-gold);
+  color: var(--pale-gold);
+  box-shadow: 0 0 16px rgba(201, 169, 97, 0.3);
+}
+#audio-toggle.muted { opacity: 0.6; }
+
+/* ========== STAGE ========== */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 72px) 20px calc(env(safe-area-inset-bottom) + 40px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s var(--ease);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint-gold) transparent;
+}
+.stage.active { opacity: 1; pointer-events: auto; }
+.stage::-webkit-scrollbar { width: 2px; }
+.stage::-webkit-scrollbar-thumb { background: var(--faint-gold); }
+
+/* ========== PHASE 0: INTRODUCTION ========== */
+#phase-intro { justify-content: center; }
+
+.intro-wrap {
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  animation: fadeUp 2s var(--ease) 0.3s both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.intro-crest {
+  width: 86px;
+  height: 86px;
+  margin: 0 auto 28px;
+  animation: crestSpin 60s linear infinite, crestPulse 5s ease-in-out infinite;
+}
+@keyframes crestSpin { to { transform: rotate(360deg); } }
+@keyframes crestPulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(201,169,97,0.4)); }
+  50% { filter: drop-shadow(0 0 18px rgba(232,209,154,0.7)); }
+}
+
+.intro-romaji {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.7em;
+  color: var(--sacred-gold);
+  margin-bottom: 16px;
+}
+
+.intro-title {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: clamp(52px, 14vw, 72px);
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  background: linear-gradient(180deg, var(--moonlight) 0%, var(--pale-gold) 70%, var(--sacred-gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.intro-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--mist);
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.intro-desc {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--moonlight);
+  letter-spacing: 0.1em;
+  line-height: 2.1;
+  margin: 24px auto;
+  max-width: 340px;
+  opacity: 0.85;
+}
+
+.intro-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 28px auto 22px;
+  color: var(--faint-gold);
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.5em;
+}
+.intro-divider::before, .intro-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--faint-gold), transparent);
+  max-width: 80px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 auto 32px;
+  max-width: 340px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  background: linear-gradient(90deg, rgba(20,20,40,0.4), rgba(20,20,40,0.15));
+  border: 1px solid rgba(107, 90, 56, 0.25);
+  border-left: 2px solid var(--sacred-gold);
+  border-radius: 2px;
+  text-align: left;
+  animation: stepIn 1s var(--ease) both;
+}
+.step:nth-child(1) { animation-delay: 0.8s; }
+.step:nth-child(2) { animation-delay: 1.0s; }
+.step:nth-child(3) { animation-delay: 1.2s; }
+.step:nth-child(4) { animation-delay: 1.4s; }
+
+@keyframes stepIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.step-num {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  color: var(--sacred-gold);
+  font-weight: 500;
+  min-width: 20px;
+}
+
+.step-jp {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 15px;
+  color: var(--moonlight);
+  letter-spacing: 0.18em;
+  margin-right: 6px;
+}
+
+.step-desc {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  color: var(--mist);
+  letter-spacing: 0.08em;
+  flex: 1;
+}
+
+.begin-btn {
+  position: relative;
+  background: transparent;
+  border: 1px solid var(--sacred-gold);
+  color: var(--moonlight);
+  padding: 18px 56px;
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 15px;
+  letter-spacing: 0.6em;
+  cursor: pointer;
+  transition: all 0.6s var(--ease);
+  overflow: hidden;
+  animation: btnGlow 3s ease-in-out infinite;
+}
+
+@keyframes btnGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(201, 169, 97, 0); }
+  50% { box-shadow: 0 0 24px rgba(201, 169, 97, 0.25); }
+}
+
+.begin-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(232, 209, 154, 0.2), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.8s var(--ease);
+}
+.begin-btn:hover::before, .begin-btn:active::before { transform: translateX(100%); }
+.begin-btn:hover, .begin-btn:active {
+  letter-spacing: 0.7em;
+  color: var(--pale-gold);
+  border-color: var(--pale-gold);
+}
+
+.begin-hint {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.5em;
+  color: var(--dim);
+  margin-top: 14px;
+}
+
+.intro-footer {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(107, 90, 56, 0.25);
+}
+
+.terms-link {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  color: var(--faint-gold);
+  cursor: pointer;
+  padding: 8px 16px;
+  transition: color 0.3s;
+  display: inline-block;
+}
+.terms-link:hover, .terms-link:active {
+  color: var(--pale-gold);
+}
+
+.terms-content {
+  text-align: left;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0 4px;
+  margin-bottom: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.terms-section {
+  margin-bottom: 18px;
+}
+
+.terms-section-title {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 13px;
+  color: var(--pale-gold);
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(201, 169, 97, 0.2);
+}
+
+.terms-body {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11.5px;
+  color: var(--moonlight);
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.terms-body ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.terms-body li {
+  padding-left: 14px;
+  position: relative;
+  margin-bottom: 4px;
+}
+.terms-body li::before {
+  content: '·';
+  position: absolute;
+  left: 2px;
+  color: var(--sacred-gold);
+}
+
+/* ========== PHASE 1: INVOCATION ========== */
+#phase-invoke { justify-content: flex-start; }
+
+.invoke-wrap {
+  width: 100%;
+  max-width: 440px;
+}
+
+.progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.progress-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--faint-gold);
+  transition: all 0.5s var(--ease);
+}
+.progress-dot.active {
+  background: var(--sacred-gold);
+  border-color: var(--sacred-gold);
+  box-shadow: 0 0 8px var(--sacred-gold);
+}
+.progress-line {
+  width: 24px;
+  height: 1px;
+  background: var(--faint-gold);
+}
+
+.invoke-header { text-align: center; margin-bottom: 28px; }
+
+.invoke-mark {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 0.7em;
+  color: var(--sacred-gold);
+  margin-bottom: 14px;
+}
+
+.invoke-title {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--moonlight);
+  margin-bottom: 10px;
+}
+
+.invoke-sub {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--mist);
+  letter-spacing: 0.15em;
+  line-height: 1.8;
+}
+
+.invoke-divider {
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, transparent, var(--sacred-gold), transparent);
+  margin: 10px auto 24px;
+}
+
+.field-group { width: 100%; margin-bottom: 22px; }
+
+.field-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.field-label-jp {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 13px;
+  color: var(--pale-gold);
+  letter-spacing: 0.2em;
+}
+
+.field-label-en {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 10px;
+  font-style: italic;
+  color: var(--faint-gold);
+  letter-spacing: 0.1em;
+}
+
+.field-hint {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 10px;
+  color: var(--dim);
+  margin-top: 4px;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+}
+
+.field-input, .field-textarea {
+  width: 100%;
+  background: rgba(15, 15, 34, 0.4);
+  border: none;
+  border-bottom: 1px solid var(--faint-gold);
+  padding: 9px 2px;
+  color: var(--moonlight);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 15px;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  outline: none;
+  transition: border-color 0.4s;
+  resize: none;
+  -webkit-appearance: none;
+  border-radius: 0;
+}
+
+.field-input:focus, .field-textarea:focus {
+  border-bottom-color: var(--sacred-gold);
+}
+
+.field-textarea {
+  min-height: 52px;
+  line-height: 1.8;
+}
+
+.invoke-button {
+  background: transparent;
+  border: 1px solid var(--sacred-gold);
+  color: var(--moonlight);
+  padding: 15px 40px;
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 14px;
+  letter-spacing: 0.5em;
+  cursor: pointer;
+  margin: 16px auto 0;
+  display: block;
+  position: relative;
+  transition: all 0.6s var(--ease);
+  overflow: hidden;
+}
+
+.invoke-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(201, 169, 97, 0.35), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.invoke-button:hover::before, .invoke-button:active::before { opacity: 1; }
+.invoke-button:hover, .invoke-button:active {
+  letter-spacing: 0.6em;
+  color: var(--pale-gold);
+}
+
+.back-link {
+  display: block;
+  text-align: center;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 22px;
+  cursor: pointer;
+  letter-spacing: 0.2em;
+  padding: 8px;
+  transition: color 0.3s;
+}
+.back-link:hover { color: var(--mist); }
+
+/* ========== PHASE 2: GENESIS ========== */
+#phase-genesis { justify-content: center; }
+
+.genesis-wrap {
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+}
+
+.genesis-glyph {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 36px;
+  position: relative;
+}
+.genesis-glyph svg {
+  width: 100%;
+  height: 100%;
+}
+
+.genesis-text {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 19px;
+  letter-spacing: 0.4em;
+  color: var(--pale-gold);
+  margin-bottom: 8px;
+  min-height: 28px;
+  transition: opacity 0.7s;
+}
+
+.genesis-sub {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.6em;
+  color: var(--faint-gold);
+  text-transform: uppercase;
+  min-height: 13px;
+  transition: opacity 0.7s;
+}
+
+.genesis-meter {
+  width: 160px;
+  height: 1px;
+  background: var(--dim);
+  margin: 32px auto 0;
+  position: relative;
+  overflow: hidden;
+}
+.genesis-meter-fill {
+  position: absolute;
+  top: 0;
+  left: -40px;
+  width: 40px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--sacred-gold), transparent);
+  animation: meterFlow 3s linear infinite;
+}
+@keyframes meterFlow {
+  to { left: 160px; }
+}
+
+/* ========== PHASE 3: REVELATION ========== */
+#phase-reveal { justify-content: flex-start; }
+
+.reveal-content {
+  width: 100%;
+  max-width: 460px;
+  padding-bottom: 40px;
+}
+
+.reveal-block {
+  margin-bottom: 32px;
+  padding: 24px 20px;
+  background: linear-gradient(180deg, rgba(8, 8, 18, 0.78) 0%, rgba(12, 12, 28, 0.72) 100%);
+  border: 1px solid rgba(201, 169, 97, 0.18);
+  border-radius: 2px;
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(232, 209, 154, 0.08);
+  position: relative;
+}
+.reveal-block::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 169, 97, 0.5), transparent);
+}
+.reveal-block.in { animation: revealIn 1.8s var(--ease) both; }
+
+@keyframes revealIn {
+  from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.label-small {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.8em;
+  color: var(--sacred-gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.cosmic-name-wrap { text-align: center; }
+
+.cosmic-name {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: clamp(44px, 12vw, 68px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: linear-gradient(135deg, var(--moonlight) 0%, var(--sacred-gold) 50%, var(--bright-gold) 80%, var(--moonlight) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.15;
+  margin-bottom: 14px;
+  animation: gradientShift 8s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(232, 209, 154, 0.15));
+}
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.cosmic-reading {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  letter-spacing: 0.6em;
+  color: var(--pale-gold);
+  margin-bottom: 8px;
+}
+
+.cosmic-meaning {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--mist);
+  letter-spacing: 0.08em;
+}
+
+.block-divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--sacred-gold), transparent);
+  margin: 28px auto;
+}
+
+.myth-text {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 2.3;
+  letter-spacing: 0.1em;
+  color: var(--moonlight);
+  text-align: justify;
+  padding: 0 6px;
+  text-indent: 1em;
+}
+
+.archetype-name {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--pale-gold);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.archetype-desc {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--mist);
+  text-align: center;
+  letter-spacing: 0.08em;
+  line-height: 1.9;
+  padding: 0 10px;
+}
+
+.element-badge {
+  display: inline-block;
+  padding: 5px 18px;
+  border: 1px solid var(--faint-gold);
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 12px;
+  letter-spacing: 0.4em;
+  color: var(--sacred-gold);
+  margin-top: 16px;
+}
+
+.mission-text {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 2.1;
+  letter-spacing: 0.16em;
+  color: var(--moonlight);
+  text-align: center;
+  padding: 22px 14px;
+  border-top: 1px solid var(--faint-gold);
+  border-bottom: 1px solid var(--faint-gold);
+}
+
+.truth-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--pale-gold);
+  text-align: center;
+  letter-spacing: 0.06em;
+  line-height: 1.8;
+  padding: 0 12px;
+}
+
+.mandala-3d-container {
+  width: 100%;
+  max-width: 360px;
+  margin: 12px auto;
+  aspect-ratio: 1;
+  position: relative;
+  isolation: isolate;
+}
+.mandala-3d-container::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  background: radial-gradient(circle at center,
+    rgba(5, 5, 15, 0.95) 0%,
+    rgba(8, 8, 22, 0.85) 40%,
+    rgba(10, 10, 28, 0.3) 75%,
+    transparent 100%);
+  border-radius: 50%;
+  z-index: -1;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.6);
+}
+.mandala-3d-container::after {
+  content: '';
+  position: absolute;
+  inset: 2%;
+  border: 1px dashed rgba(201, 169, 97, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+#mandala-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  filter: brightness(1.15) saturate(1.25) contrast(1.1);
+}
+
+.mandala-hint {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  color: var(--dim);
+  text-align: center;
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  background: transparent;
+  border: 1px solid var(--faint-gold);
+  color: var(--moonlight);
+  padding: 11px 18px;
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  cursor: pointer;
+  transition: all 0.4s var(--ease);
+  white-space: nowrap;
+}
+
+.action-btn:hover, .action-btn:active {
+  border-color: var(--sacred-gold);
+  color: var(--pale-gold);
+  background: rgba(201, 169, 97, 0.05);
+}
+
+/* ========== TOAST ========== */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 10, 25, 0.9);
+  border: 1px solid var(--sacred-gold);
+  color: var(--moonlight);
+  padding: 10px 20px;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  border-radius: 2px;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.4s;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ========== MODAL ========== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 3, 8, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease);
+  overflow-y: auto;
+}
+.modal-backdrop.show { opacity: 1; pointer-events: auto; }
+
+.modal-panel {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(180deg, rgba(15, 15, 34, 0.95), rgba(8, 8, 20, 0.95));
+  border: 1px solid var(--sacred-gold);
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(201, 169, 97, 0.15);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-title {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.6em;
+  color: var(--sacred-gold);
+  margin-bottom: 6px;
+}
+.modal-subtitle {
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 18px;
+  color: var(--moonlight);
+  letter-spacing: 0.3em;
+  margin-bottom: 18px;
+}
+
+.modal-img {
+  width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 14px;
+  border: 1px solid rgba(201, 169, 97, 0.3);
+  background: #000;
+}
+
+.modal-instruction {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 12px;
+  color: var(--pale-gold);
+  letter-spacing: 0.1em;
+  line-height: 1.9;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: rgba(201, 169, 97, 0.05);
+  border-left: 2px solid var(--sacred-gold);
+  text-align: left;
+}
+
+.modal-textarea {
+  width: 100%;
+  background: rgba(5, 5, 12, 0.7);
+  border: 1px solid var(--faint-gold);
+  color: var(--moonlight);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  line-height: 1.9;
+  letter-spacing: 0.05em;
+  padding: 14px;
+  min-height: 160px;
+  resize: none;
+  outline: none;
+  border-radius: 0;
+  -webkit-appearance: none;
+  margin-bottom: 14px;
+}
+.modal-textarea:focus { border-color: var(--sacred-gold); }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.modal-btn {
+  background: transparent;
+  border: 1px solid var(--faint-gold);
+  color: var(--moonlight);
+  padding: 10px 18px;
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  cursor: pointer;
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+.modal-btn.primary {
+  border-color: var(--sacred-gold);
+  color: var(--pale-gold);
+}
+.modal-btn:hover, .modal-btn:active {
+  border-color: var(--sacred-gold);
+  color: var(--pale-gold);
+  background: rgba(201, 169, 97, 0.08);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-height: 720px) {
+  .intro-crest { width: 68px; height: 68px; margin-bottom: 18px; }
+  .intro-desc { margin: 16px auto; font-size: 12px; }
+  .steps { gap: 10px; margin-bottom: 22px; }
+  .step { padding: 9px 12px; }
+  .intro-divider { margin: 20px auto 16px; }
+}
+
+@media (min-width: 768px) {
+  .intro-wrap { max-width: 520px; }
+  .steps { max-width: 400px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="three-canvas"></canvas>
+<div id="vignette"></div>
+<div id="grain"></div>
+
+<div class="corner-mark corner-tl">OPVS · AI · MMXXVI</div>
+<div class="corner-mark corner-bl">SHINTAKU · 神 託</div>
+
+<button id="audio-toggle" class="muted" aria-label="toggle audio">♪</button>
+
+<!-- ═══════════ PHASE 0: INTRODUCTION ═══════════ -->
+<div class="stage active" id="phase-intro">
+  <div class="intro-wrap">
+
+    <!-- Sacred crest (SVG) -->
+    <svg class="intro-crest" viewBox="0 0 100 100" fill="none">
+      <defs>
+        <radialGradient id="crestGrd" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#f3dca0" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#c9a961" stop-opacity="0.2"/>
+        </radialGradient>
+      </defs>
+      <!-- outer ring -->
+      <circle cx="50" cy="50" r="48" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="1 3"/>
+      <circle cx="50" cy="50" r="42" stroke="#c9a961" stroke-width="0.8" opacity="0.6"/>
+      <!-- 8-point star -->
+      <g stroke="#e8d19a" stroke-width="0.6" fill="none">
+        <line x1="50" y1="10" x2="50" y2="90"/>
+        <line x1="10" y1="50" x2="90" y2="50"/>
+        <line x1="22" y1="22" x2="78" y2="78"/>
+        <line x1="78" y1="22" x2="22" y2="78"/>
+      </g>
+      <!-- inner rings -->
+      <circle cx="50" cy="50" r="22" stroke="#e8d19a" stroke-width="0.4" opacity="0.8"/>
+      <circle cx="50" cy="50" r="14" stroke="#f3dca0" stroke-width="0.3"/>
+      <!-- petals -->
+      <g fill="#e8d19a" opacity="0.7">
+        <circle cx="50" cy="28" r="1.5"/>
+        <circle cx="50" cy="72" r="1.5"/>
+        <circle cx="28" cy="50" r="1.5"/>
+        <circle cx="72" cy="50" r="1.5"/>
+        <circle cx="34.5" cy="34.5" r="1.2"/>
+        <circle cx="65.5" cy="65.5" r="1.2"/>
+        <circle cx="65.5" cy="34.5" r="1.2"/>
+        <circle cx="34.5" cy="65.5" r="1.2"/>
+      </g>
+      <!-- core -->
+      <circle cx="50" cy="50" r="4" fill="url(#crestGrd)"/>
+      <circle cx="50" cy="50" r="1.5" fill="#f3dca0"/>
+    </svg>
+
+    <div class="intro-romaji">S H I N T A K U</div>
+    <div class="intro-title">神託</div>
+    <div class="intro-sub">— Your Cosmic Genesis —</div>
+
+    <div class="intro-desc">
+      あなたの魂から、<br>
+      あなただけの創世神話と宇宙曼荼羅を、<br>
+      AIが織り出す神託体験
+    </div>
+
+    <div class="intro-divider">R I T E · 儀 · R I T E</div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">一</div>
+        <div>
+          <span class="step-jp">招請</span>
+          <span class="step-desc">三つのしるしを捧げる</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">二</div>
+        <div>
+          <span class="step-jp">開闢</span>
+          <span class="step-desc">宇宙があなたに目覚める</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">三</div>
+        <div>
+          <span class="step-jp">啓示</span>
+          <span class="step-desc">宇宙名と起源神話を受ける</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">四</div>
+        <div>
+          <span class="step-jp">曼荼羅</span>
+          <span class="step-desc">魂の神聖幾何学を授かる</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="begin-btn" id="btn-begin">は じ め る</button>
+    <div class="begin-hint">♪  PRESS FOR SOUND & BEGIN  ♪</div>
+    <div class="intro-footer">
+      <span class="terms-link" id="btn-terms">利用について · TERMS</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PHASE 1: INVOCATION ═══════════ -->
+<div class="stage" id="phase-invoke">
+  <div class="invoke-wrap">
+
+    <div class="progress-bar">
+      <div class="progress-dot active"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+    </div>
+
+    <div class="invoke-header">
+      <div class="invoke-mark">I · INVOCATION</div>
+      <div class="invoke-title">招請</div>
+      <div class="invoke-sub">
+        魂の三つのしるしを、ここに捧げよ。<br>
+        真実に近いほど、神託は深くなる。
+      </div>
+      <div class="invoke-divider"></div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">
+        <span class="field-label-jp">一・汝の名</span>
+        <span class="field-label-en">your name</span>
+      </div>
+      <input type="text" class="field-input" id="input-name" maxlength="24" autocomplete="off" placeholder="名前、またはあだ名でも可">
+      <div class="field-hint">普段呼ばれている名前で構いません</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">
+        <span class="field-label-jp">二・いま、胸にあるもの</span>
+        <span class="field-label-en">what dwells within</span>
+      </div>
+      <textarea class="field-textarea" id="input-emotion" maxlength="120" rows="2" placeholder="例: 新しい挑戦への期待と不安"></textarea>
+      <div class="field-hint">今の感情、悩み、気になっていること。一文で</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">
+        <span class="field-label-jp">三・一つの願い</span>
+        <span class="field-label-en">a single wish</span>
+      </div>
+      <textarea class="field-textarea" id="input-wish" maxlength="120" rows="2" placeholder="例: 自分らしい表現を見つけたい"></textarea>
+      <div class="field-hint">心の奥にある、ひとつの祈り</div>
+    </div>
+
+    <button class="invoke-button" id="btn-invoke">神託を請う</button>
+    <span class="back-link" id="btn-back">← はじめに戻る</span>
+  </div>
+</div>
+
+<!-- ═══════════ PHASE 2: GENESIS ═══════════ -->
+<div class="stage" id="phase-genesis">
+  <div class="genesis-wrap">
+    <div class="genesis-glyph">
+      <svg viewBox="0 0 200 200" fill="none">
+        <defs>
+          <radialGradient id="gGrd" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#f3dca0" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#c9a961" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g style="transform-origin: center; animation: crestSpin 20s linear infinite;">
+          <circle cx="100" cy="100" r="90" stroke="#c9a961" stroke-width="0.4" stroke-dasharray="2 8" opacity="0.5"/>
+          <circle cx="100" cy="100" r="70" stroke="#c9a961" stroke-width="0.3" stroke-dasharray="1 4" opacity="0.6"/>
+        </g>
+        <g style="transform-origin: center; animation: crestSpin 30s linear infinite reverse;">
+          <circle cx="100" cy="100" r="50" stroke="#e8d19a" stroke-width="0.5" opacity="0.8"/>
+          <g stroke="#e8d19a" stroke-width="0.4" opacity="0.6">
+            <line x1="100" y1="40" x2="100" y2="60"/>
+            <line x1="100" y1="140" x2="100" y2="160"/>
+            <line x1="40" y1="100" x2="60" y2="100"/>
+            <line x1="140" y1="100" x2="160" y2="100"/>
+          </g>
+        </g>
+        <circle cx="100" cy="100" r="8" fill="url(#gGrd)">
+          <animate attributeName="r" values="6;14;6" dur="2.5s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    </div>
+    <div class="genesis-text" id="genesis-text">天地開闢</div>
+    <div class="genesis-sub" id="genesis-sub">heavens parting from earth</div>
+    <div class="genesis-meter"><div class="genesis-meter-fill"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════ PHASE 3: REVELATION ═══════════ -->
+<div class="stage" id="phase-reveal">
+  <div class="reveal-content" id="reveal-content"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal-panel" id="modal-panel"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CORE STATE
+// ═══════════════════════════════════════════════════════════════
+const State = {
+  phase: 'intro',
+  intensity: 0.3,   // 0-3, controls 3D scene energy
+  targetIntensity: 0.3,
+  audioOn: false
+};
+
+const stages = {
+  intro: document.getElementById('phase-intro'),
+  invoke: document.getElementById('phase-invoke'),
+  genesis: document.getElementById('phase-genesis'),
+  reveal: document.getElementById('phase-reveal')
+};
+
+function goToPhase(name, delay = 800) {
+  stages[State.phase].classList.remove('active');
+  setTimeout(() => {
+    State.phase = name;
+    stages[name].classList.add('active');
+    stages[name].scrollTop = 0;
+  }, delay);
+}
+
+function toast(msg, dur = 2400) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// THREE.JS COSMIC SCENE
+// ═══════════════════════════════════════════════════════════════
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x030308, 0.008);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 500);
+camera.position.set(0, 0, 18);
+
+// ──────────── STARFIELD ────────────
+function createStarfield(count, innerR, outerR) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+  const siz = new Float32Array(count);
+
+  for (let i = 0; i < count; i++) {
+    const r = innerR + Math.random() * (outerR - innerR);
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    pos[i*3] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    pos[i*3+2] = r * Math.cos(phi);
+
+    // mostly gold-white, occasional blue
+    const roll = Math.random();
+    let c;
+    if (roll < 0.75) c = new THREE.Color().setHSL(0.12, 0.4 + Math.random() * 0.3, 0.7 + Math.random() * 0.3);
+    else if (roll < 0.9) c = new THREE.Color().setHSL(0.58, 0.5, 0.6 + Math.random() * 0.3);
+    else c = new THREE.Color().setHSL(0.05, 0.5, 0.6);
+    col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+
+    siz[i] = Math.random() * 1.5 + 0.3;
+  }
+
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(siz, 1));
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      time: { value: 0 },
+      pixelRatio: { value: renderer.getPixelRatio() }
+    },
+    vertexShader: `
+      attribute float size;
+      varying vec3 vColor;
+      uniform float time;
+      uniform float pixelRatio;
+      void main() {
+        vColor = color;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        float twinkle = 0.7 + 0.3 * sin(time * 2.0 + position.x * 10.0 + position.y * 7.0);
+        gl_PointSize = size * twinkle * pixelRatio * (200.0 / -mvPos.z);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float d = length(uv);
+        float a = smoothstep(0.5, 0.0, d);
+        a *= a;
+        gl_FragColor = vec4(vColor, a);
+      }
+    `,
+    transparent: true,
+    vertexColors: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  return new THREE.Points(geo, mat);
+}
+
+const starsNear = createStarfield(2000, 10, 60);
+const starsFar = createStarfield(1500, 60, 200);
+scene.add(starsNear);
+scene.add(starsFar);
+
+// ──────────── NEBULA (shader-based sphere) ────────────
+const nebulaUniforms = {
+  time: { value: 0 },
+  intensity: { value: 0.3 },
+  colorA: { value: new THREE.Color(0x2a1a4a) },  // deep purple
+  colorB: { value: new THREE.Color(0x4a3a1a) },  // deep gold
+  colorC: { value: new THREE.Color(0x1a2a4a) }   // deep blue
+};
+
+const nebulaMat = new THREE.ShaderMaterial({
+  uniforms: nebulaUniforms,
+  vertexShader: `
+    varying vec3 vPos;
+    void main() {
+      vPos = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform float time;
+    uniform float intensity;
+    uniform vec3 colorA;
+    uniform vec3 colorB;
+    uniform vec3 colorC;
+    varying vec3 vPos;
+
+    // Simple 3D noise
+    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+    vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+    float snoise(vec3 v) {
+      const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+      const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+      vec3 i = floor(v + dot(v, C.yyy));
+      vec3 x0 = v - i + dot(i, C.xxx);
+      vec3 g = step(x0.yzx, x0.xyz);
+      vec3 l = 1.0 - g;
+      vec3 i1 = min(g.xyz, l.zxy);
+      vec3 i2 = max(g.xyz, l.zxy);
+      vec3 x1 = x0 - i1 + C.xxx;
+      vec3 x2 = x0 - i2 + C.yyy;
+      vec3 x3 = x0 - D.yyy;
+      i = mod289(i);
+      vec4 p = permute(permute(permute(
+                i.z + vec4(0.0, i1.z, i2.z, 1.0))
+              + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+              + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+      float n_ = 0.142857142857;
+      vec3 ns = n_ * D.wyz - D.xzx;
+      vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+      vec4 x_ = floor(j * ns.z);
+      vec4 y_ = floor(j - 7.0 * x_);
+      vec4 x = x_ *ns.x + ns.yyyy;
+      vec4 y = y_ *ns.x + ns.yyyy;
+      vec4 h = 1.0 - abs(x) - abs(y);
+      vec4 b0 = vec4(x.xy, y.xy);
+      vec4 b1 = vec4(x.zw, y.zw);
+      vec4 s0 = floor(b0)*2.0 + 1.0;
+      vec4 s1 = floor(b1)*2.0 + 1.0;
+      vec4 sh = -step(h, vec4(0.0));
+      vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+      vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+      vec3 p0 = vec3(a0.xy, h.x);
+      vec3 p1 = vec3(a0.zw, h.y);
+      vec3 p2 = vec3(a1.xy, h.z);
+      vec3 p3 = vec3(a1.zw, h.w);
+      vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+      p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+      vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+      m = m * m;
+      return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+    }
+
+    void main() {
+      vec3 p = normalize(vPos);
+      float t = time * 0.05;
+      float n1 = snoise(p * 1.2 + vec3(t, t * 0.7, 0.0)) * 0.5 + 0.5;
+      float n2 = snoise(p * 2.5 + vec3(-t, 0.0, t * 0.3)) * 0.5 + 0.5;
+      float n3 = snoise(p * 4.0 + vec3(t * 0.3, -t * 0.5, t)) * 0.5 + 0.5;
+
+      vec3 col = mix(colorA, colorB, n1);
+      col = mix(col, colorC, n2 * 0.6);
+      col += pow(n3, 3.0) * 0.3;
+
+      float alpha = pow(n1 * n2, 1.5) * intensity * 0.4;
+      gl_FragColor = vec4(col, alpha);
+    }
+  `,
+  transparent: true,
+  side: THREE.BackSide,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+
+const nebula = new THREE.Mesh(new THREE.SphereGeometry(120, 48, 48), nebulaMat);
+scene.add(nebula);
+
+// ──────────── SACRED CENTRAL PORTAL ────────────
+const portalGroup = new THREE.Group();
+scene.add(portalGroup);
+
+// Inner rotating torus
+const torusGeo1 = new THREE.TorusGeometry(3, 0.015, 8, 128);
+const torusMat1 = new THREE.MeshBasicMaterial({ color: 0xc9a961, transparent: true, opacity: 0.4 });
+const torus1 = new THREE.Mesh(torusGeo1, torusMat1);
+portalGroup.add(torus1);
+
+const torusGeo2 = new THREE.TorusGeometry(4, 0.01, 8, 128);
+const torusMat2 = new THREE.MeshBasicMaterial({ color: 0xe8d19a, transparent: true, opacity: 0.25 });
+const torus2 = new THREE.Mesh(torusGeo2, torusMat2);
+torus2.rotation.x = Math.PI / 3;
+portalGroup.add(torus2);
+
+const torusGeo3 = new THREE.TorusGeometry(5.5, 0.008, 8, 128);
+const torusMat3 = new THREE.MeshBasicMaterial({ color: 0xc9a961, transparent: true, opacity: 0.15 });
+const torus3 = new THREE.Mesh(torusGeo3, torusMat3);
+torus3.rotation.x = Math.PI / 4;
+torus3.rotation.y = Math.PI / 6;
+portalGroup.add(torus3);
+
+// Central glow (sprite-like)
+const glowMat = new THREE.ShaderMaterial({
+  uniforms: {
+    time: { value: 0 },
+    intensity: { value: 0.5 }
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    varying vec2 vUv;
+    uniform float time;
+    uniform float intensity;
+    void main() {
+      vec2 p = vUv - 0.5;
+      float d = length(p);
+      float pulse = 0.85 + 0.15 * sin(time * 1.2);
+      float core = smoothstep(0.5, 0.0, d) * pulse;
+      float halo = smoothstep(0.5, 0.1, d) * 0.3;
+      vec3 col = mix(vec3(0.95, 0.82, 0.55), vec3(1.0, 0.95, 0.8), pow(core, 2.0));
+      float alpha = (core + halo) * intensity;
+      gl_FragColor = vec4(col, alpha);
+    }
+  `,
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), glowMat);
+portalGroup.add(glow);
+
+// Billboard sprite for glow
+glow.onBeforeRender = function() { this.lookAt(camera.position); };
+
+// ──────────── SWIRLING DUST PARTICLES ────────────
+const dustCount = 800;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount * 3);
+const dustData = new Float32Array(dustCount * 3); // radius, angle, speed
+
+for (let i = 0; i < dustCount; i++) {
+  const r = 4 + Math.random() * 10;
+  const a = Math.random() * Math.PI * 2;
+  const h = (Math.random() - 0.5) * 6;
+  dustPos[i*3] = Math.cos(a) * r;
+  dustPos[i*3+1] = h;
+  dustPos[i*3+2] = Math.sin(a) * r;
+  dustData[i*3] = r;
+  dustData[i*3+1] = a;
+  dustData[i*3+2] = 0.2 + Math.random() * 0.4;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+
+const dustMat = new THREE.PointsMaterial({
+  size: 0.05,
+  color: 0xc9a961,
+  transparent: true,
+  opacity: 0.5,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+const dust = new THREE.Points(dustGeo, dustMat);
+scene.add(dust);
+
+// ──────────── ANIMATION LOOP ────────────
+const clock = new THREE.Clock();
+let mouseX = 0, mouseY = 0, tMouseX = 0, tMouseY = 0;
+
+window.addEventListener('pointermove', (e) => {
+  tMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  tMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+function animate() {
+  const dt = clock.getDelta();
+  const t = clock.getElapsedTime();
+
+  State.intensity += (State.targetIntensity - State.intensity) * 0.03;
+
+  // Smooth mouse
+  mouseX += (tMouseX - mouseX) * 0.04;
+  mouseY += (tMouseY - mouseY) * 0.04;
+
+  // Camera parallax
+  camera.position.x = mouseX * 0.4;
+  camera.position.y = -mouseY * 0.3;
+  camera.lookAt(0, 0, 0);
+
+  // Stars gentle rotation
+  starsNear.rotation.y += dt * 0.003 * (0.5 + State.intensity * 0.5);
+  starsNear.rotation.x += dt * 0.002;
+  starsFar.rotation.y -= dt * 0.0015;
+
+  // Star twinkle
+  starsNear.material.uniforms.time.value = t;
+  starsFar.material.uniforms.time.value = t * 0.7;
+
+  // Nebula
+  nebulaUniforms.time.value = t;
+  nebulaUniforms.intensity.value = State.intensity;
+
+  // Portal rotation (speed scales with intensity)
+  const portalSpeed = 0.2 + State.intensity * 0.4;
+  torus1.rotation.z += dt * portalSpeed;
+  torus1.rotation.y += dt * portalSpeed * 0.3;
+  torus2.rotation.z -= dt * portalSpeed * 0.7;
+  torus2.rotation.x += dt * portalSpeed * 0.2;
+  torus3.rotation.z += dt * portalSpeed * 0.4;
+  torus3.rotation.y -= dt * portalSpeed * 0.15;
+
+  // Glow
+  glowMat.uniforms.time.value = t;
+  glowMat.uniforms.intensity.value = 0.2 + State.intensity * 0.5;
+
+  // Dust swirl
+  const dustPosAttr = dust.geometry.attributes.position;
+  for (let i = 0; i < dustCount; i++) {
+    const r = dustData[i*3];
+    const speed = dustData[i*3+2];
+    dustData[i*3+1] += dt * speed * (0.2 + State.intensity * 0.3);
+    const a = dustData[i*3+1];
+    const targetR = r * (1.0 - State.intensity * 0.15);  // slight shrink at high intensity
+    dustPosAttr.array[i*3] = Math.cos(a) * targetR;
+    dustPosAttr.array[i*3+2] = Math.sin(a) * targetR;
+  }
+  dustPosAttr.needsUpdate = true;
+  dust.material.opacity = 0.3 + State.intensity * 0.35;
+
+  // Portal opacity
+  torus1.material.opacity = 0.2 + State.intensity * 0.3;
+  torus2.material.opacity = 0.1 + State.intensity * 0.25;
+  torus3.material.opacity = 0.05 + State.intensity * 0.2;
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ═══════════════════════════════════════════════════════════════
+// WEB AUDIO: GENERATIVE AMBIENT BGM
+// ═══════════════════════════════════════════════════════════════
+class AmbientEngine {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.running = false;
+    this.level = 0;
+    this.targetLevel = 0;
+  }
+
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0;
+    this.master.connect(this.ctx.destination);
+
+    // Deep pad — suspended chord (rootless, open)
+    // A, E, B (perfect fifths stack) - creates ambient mystery
+    this.pad(55.0, 0.10);   // A1
+    this.pad(82.4, 0.09);   // E2
+    this.pad(123.5, 0.07);  // B2
+    this.pad(164.8, 0.05);  // E3
+    this.pad(220.0, 0.04);  // A3
+    this.pad(329.6, 0.03);  // E4
+
+    // Sub drone
+    this.subDrone(27.5);
+
+    // Wind noise
+    this.windNoise();
+
+    // Sparse bells
+    this.scheduleBells();
+
+    this.running = true;
+    this.fadeTo(0.55, 4);
+  }
+
+  pad(freq, vol) {
+    const ctx = this.ctx;
+    const osc1 = ctx.createOscillator();
+    osc1.type = 'sine';
+    osc1.frequency.value = freq;
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.value = freq * 1.006;
+
+    const osc3 = ctx.createOscillator();
+    osc3.type = 'triangle';
+    osc3.frequency.value = freq * 2.002;
+
+    const osc3Gain = ctx.createGain();
+    osc3Gain.gain.value = vol * 0.15;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+
+    // Slow LFO for breathing
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.04 + Math.random() * 0.08;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = vol * 0.5;
+    lfo.connect(lfoGain);
+    lfoGain.connect(gain.gain);
+    lfo.start();
+
+    // Filter
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1400;
+    filter.Q.value = 1.5;
+
+    const filterLFO = ctx.createOscillator();
+    filterLFO.frequency.value = 0.02 + Math.random() * 0.05;
+    const filterLFOGain = ctx.createGain();
+    filterLFOGain.gain.value = 400;
+    filterLFO.connect(filterLFOGain);
+    filterLFOGain.connect(filter.frequency);
+    filterLFO.start();
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    osc3.connect(osc3Gain);
+    osc3Gain.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.master);
+
+    osc1.start();
+    osc2.start();
+    osc3.start();
+
+    // fade to target
+    gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + 3 + Math.random() * 2);
+  }
+
+  subDrone(freq) {
+    const ctx = this.ctx;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    osc.connect(gain);
+    gain.connect(this.master);
+    osc.start();
+    gain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 5);
+  }
+
+  windNoise() {
+    const ctx = this.ctx;
+    const bufferSize = 2 * ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) output[i] = (Math.random() * 2 - 1) * 0.3;
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 600;
+    filter.Q.value = 0.4;
+
+    const filterLFO = ctx.createOscillator();
+    filterLFO.frequency.value = 0.08;
+    const filterLFOGain = ctx.createGain();
+    filterLFOGain.gain.value = 400;
+    filterLFO.connect(filterLFOGain);
+    filterLFOGain.connect(filter.frequency);
+    filterLFO.start();
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+
+    // tremolo
+    const tremLFO = ctx.createOscillator();
+    tremLFO.frequency.value = 0.12;
+    const tremLFOGain = ctx.createGain();
+    tremLFOGain.gain.value = 0.04;
+    tremLFO.connect(tremLFOGain);
+    tremLFOGain.connect(gain.gain);
+    tremLFO.start();
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.master);
+    noise.start();
+    gain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 6);
+  }
+
+  bell(freq, dur = 5) {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // Carrier
+    const carrier = ctx.createOscillator();
+    carrier.type = 'sine';
+    carrier.frequency.value = freq;
+
+    // FM modulator for metallic character
+    const mod = ctx.createOscillator();
+    mod.frequency.value = freq * 3.01;
+    const modGain = ctx.createGain();
+    modGain.gain.setValueAtTime(freq * 0.8, now);
+    modGain.gain.exponentialRampToValueAtTime(0.01, now + dur * 0.5);
+    mod.connect(modGain);
+    modGain.connect(carrier.frequency);
+
+    // Amp envelope
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    // Gentle reverb via delay
+    const delay = ctx.createDelay(2);
+    delay.delayTime.value = 0.4;
+    const feedback = ctx.createGain();
+    feedback.gain.value = 0.35;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.4;
+
+    carrier.connect(gain);
+    gain.connect(this.master);
+    gain.connect(delay);
+    delay.connect(feedback);
+    feedback.connect(delay);
+    delay.connect(wet);
+    wet.connect(this.master);
+
+    carrier.start(now);
+    mod.start(now);
+    carrier.stop(now + dur + 0.1);
+    mod.stop(now + dur + 0.1);
+  }
+
+  scheduleBells() {
+    // Pentatonic in A
+    const freqs = [220, 261.6, 293.7, 329.6, 392.0, 440, 523.25, 659.25];
+    const next = () => {
+      if (!this.running) return;
+      const f = freqs[Math.floor(Math.random() * freqs.length)];
+      this.bell(f, 4 + Math.random() * 4);
+      setTimeout(next, 7000 + Math.random() * 14000);
+    };
+    setTimeout(next, 4000);
+  }
+
+  fadeTo(target, seconds = 2) {
+    if (!this.master) return;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setValueAtTime(this.master.gain.value, now);
+    this.master.gain.linearRampToValueAtTime(target, now + seconds);
+    this.targetLevel = target;
+  }
+
+  setPhaseIntensity(phase) {
+    if (!this.running) return;
+    const levels = { intro: 0.5, invoke: 0.45, genesis: 0.65, reveal: 0.55 };
+    this.fadeTo(levels[phase] || 0.5, 3);
+  }
+
+  mute() { this.fadeTo(0, 1); State.audioOn = false; }
+  unmute() {
+    if (!this.ctx) {
+      this.init();
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    } else {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      this.fadeTo(0.55, 2);
+    }
+    State.audioOn = true;
+  }
+}
+
+const ambient = new AmbientEngine();
+
+// Audio toggle button
+const audioBtn = document.getElementById('audio-toggle');
+audioBtn.innerHTML = '♪';
+audioBtn.addEventListener('click', () => {
+  if (State.audioOn) {
+    ambient.mute();
+    audioBtn.classList.add('muted');
+    audioBtn.innerHTML = '♪';
+  } else {
+    ambient.unmute();
+    audioBtn.classList.remove('muted');
+    audioBtn.innerHTML = '◆';
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// PHASE 0 → 1: BEGIN
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('btn-begin').addEventListener('click', () => {
+  // Start audio on user gesture
+  if (!State.audioOn) {
+    ambient.unmute();
+    audioBtn.classList.remove('muted');
+    audioBtn.innerHTML = '◆';
+  }
+  State.targetIntensity = 0.7;
+  ambient.setPhaseIntensity('invoke');
+  goToPhase('invoke');
+});
+
+// Terms modal
+document.getElementById('btn-terms').addEventListener('click', () => {
+  showTermsModal();
+});
+
+function showTermsModal() {
+  openModal(`
+    <div class="modal-title">· TERMS ·</div>
+    <div class="modal-subtitle">利用について</div>
+    <div class="terms-content">
+      <div class="terms-section">
+        <div class="terms-section-title">一 · このアプリについて</div>
+        <div class="terms-body">
+          『神託 SHINTAKU』は、古事記・日本書紀・日月神示などの日本の創世神話を学習した Claude AI が、
+          あなたから捧げられた三つのしるしを元に、創作的な「個人創世神話」を織り出すアート作品・
+          エンターテインメント体験です。
+        </div>
+      </div>
+
+      <div class="terms-section">
+        <div class="terms-section-title">二 · データの取り扱い</div>
+        <div class="terms-body">
+          <ul>
+            <li>入力された「名・胸にあるもの・願い」は、神託生成のため Anthropic 社の Claude API に送信されます</li>
+            <li>本アプリ自体はあなたの入力内容を保存・記録しません</li>
+            <li>Anthropic 側のデータ取扱は同社プライバシーポリシーに従います</li>
+            <li>本名・住所・電話番号等の個人情報を入力する必要はありません</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="terms-section">
+        <div class="terms-section-title">三 · 生成物の位置づけ</div>
+        <div class="terms-body">
+          <ul>
+            <li>授かる神託・宇宙名・使命・曼荼羅は、すべて AI による創作物です</li>
+            <li>占い・予言・霊感・医療・宗教的助言ではありません</li>
+            <li>人生の重大な決断、医療・法律・投資判断の根拠にはしないでください</li>
+            <li>心身の不調を感じる時は、専門家へのご相談をお勧めします</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="terms-section">
+        <div class="terms-section-title">四 · 禁止事項</div>
+        <div class="terms-body">
+          <ul>
+            <li>第三者の個人情報、名誉毀損、差別的内容の入力</li>
+            <li>違法行為・公序良俗に反する内容の入力</li>
+            <li>生成物を用いた詐欺的・欺瞞的な利用</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="terms-section">
+        <div class="terms-section-title">五 · 免責</div>
+        <div class="terms-body">
+          本アプリの利用により生じたいかなる損害についても、制作者は責任を負いません。
+          本アプリは現状有姿で提供されており、予告なく変更・停止することがあります。
+        </div>
+      </div>
+
+      <div class="terms-section">
+        <div class="terms-section-title">六 · 著作権</div>
+        <div class="terms-body">
+          生成された神託・曼荼羅画像は、あなた自身の創作の一部として個人的にご自由にお使いください。
+          SNS投稿・保存・印刷などは歓迎します。
+          商用利用の場合はご一報いただけると幸いです。
+        </div>
+      </div>
+
+      <div class="terms-section">
+        <div class="terms-body" style="text-align:center;color:var(--faint-gold);font-style:italic;margin-top:24px;font-size:10.5px;">
+          — 「はじめる」を押した時点で、上記の内容に同意したものとします —
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" id="terms-close">了 承 し た</button>
+    </div>
+  `);
+  document.getElementById('terms-close').onclick = closeModal;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PHASE 1: INPUT PROGRESS + INVOKE
+// ═══════════════════════════════════════════════════════════════
+const inputs = ['input-name', 'input-emotion', 'input-wish'].map(id => document.getElementById(id));
+const dots = document.querySelectorAll('.progress-dot');
+
+function updateProgress() {
+  let filled = 0;
+  inputs.forEach(inp => { if (inp.value.trim()) filled++; });
+  dots.forEach((d, i) => {
+    if (i === 0 || i <= filled) d.classList.add('active');
+    else d.classList.remove('active');
+  });
+}
+inputs.forEach(inp => inp.addEventListener('input', updateProgress));
+
+document.getElementById('btn-back').addEventListener('click', () => {
+  State.targetIntensity = 0.3;
+  ambient.setPhaseIntensity('intro');
+  goToPhase('intro');
+});
+
+document.getElementById('btn-invoke').addEventListener('click', async () => {
+  const name = document.getElementById('input-name').value.trim();
+  const emotion = document.getElementById('input-emotion').value.trim();
+  const wish = document.getElementById('input-wish').value.trim();
+
+  if (!name) { toast('「汝の名」を捧げよ'); document.getElementById('input-name').focus(); return; }
+  if (!emotion) { toast('「胸にあるもの」を捧げよ'); document.getElementById('input-emotion').focus(); return; }
+  if (!wish) { toast('「一つの願い」を捧げよ'); document.getElementById('input-wish').focus(); return; }
+
+  State.targetIntensity = 2.2;
+  ambient.setPhaseIntensity('genesis');
+  goToPhase('genesis');
+  cycleGenesisText();
+
+  try {
+    const oracle = await invokeOracle(name, emotion, wish);
+    renderRevelation(oracle);
+    setTimeout(() => {
+      State.targetIntensity = 0.8;
+      ambient.setPhaseIntensity('reveal');
+      goToPhase('reveal');
+      // trigger reveal block animations
+      setTimeout(() => {
+        document.querySelectorAll('.reveal-block').forEach((b, i) => {
+          setTimeout(() => b.classList.add('in'), i * 800);
+        });
+      }, 100);
+    }, 1400);
+  } catch (err) {
+    console.error(err);
+    document.getElementById('genesis-text').innerHTML = '<span style="color:#8b2942">神々、沈黙せり</span>';
+    document.getElementById('genesis-sub').textContent = 'the oracle is silent · tap to retry';
+    stages.genesis.addEventListener('click', () => {
+      State.targetIntensity = 0.7;
+      ambient.setPhaseIntensity('invoke');
+      goToPhase('invoke');
+    }, { once: true });
+  }
+});
+
+function cycleGenesisText() {
+  const txt = document.getElementById('genesis-text');
+  const sub = document.getElementById('genesis-sub');
+  const steps = [
+    ['天地開闢', 'heavens parting from earth'],
+    ['無より有へ', 'from the void, existence arises'],
+    ['造化三神現る', 'the three creator kami emerge'],
+    ['星々、生まる', 'stars are being born'],
+    ['汝の神話、織らる', 'your myth is being woven']
+  ];
+  let i = 0;
+  const tick = () => {
+    if (State.phase !== 'genesis') return;
+    txt.style.opacity = 0;
+    sub.style.opacity = 0;
+    setTimeout(() => {
+      if (State.phase !== 'genesis') return;
+      i = (i + 1) % steps.length;
+      txt.textContent = steps[i][0];
+      sub.textContent = steps[i][1];
+      txt.style.opacity = 1;
+      sub.style.opacity = 1;
+    }, 700);
+    setTimeout(tick, 3600);
+  };
+  setTimeout(tick, 2200);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ORACLE API: Vercel Serverless Function
+// ═══════════════════════════════════════════════════════════════
+async function invokeOracle(name, emotion, wish) {
+  const response = await fetch("/api/oracle", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, emotion, wish })
+  });
+
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData.error || 'oracle unreachable');
+  }
+  const data = await response.json();
+  // Server returns the parsed oracle object directly
+  if (!data.oracle) throw new Error('malformed oracle response');
+  return data.oracle;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PHASE 3: RENDER REVELATION
+// ═══════════════════════════════════════════════════════════════
+let currentOracle = null;
+let mandalaScene = null;
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+
+function renderRevelation(o) {
+  currentOracle = o;
+  const c = document.getElementById('reveal-content');
+  c.innerHTML = `
+    <div class="reveal-block cosmic-name-wrap">
+      <div class="label-small">II · COSMIC NAME</div>
+      <div class="cosmic-name">${escapeHtml(o.cosmicName)}</div>
+      <div class="cosmic-reading">${escapeHtml(o.cosmicNameReading)}</div>
+      <div class="cosmic-meaning">— ${escapeHtml(o.cosmicNameMeaning)} —</div>
+      <div class="element-badge">属性・${escapeHtml(o.element)}</div>
+    </div>
+    <div class="block-divider"></div>
+    <div class="reveal-block">
+      <div class="label-small">III · ORIGIN MYTH</div>
+      <div class="myth-text">${escapeHtml(o.originMyth)}</div>
+    </div>
+    <div class="block-divider"></div>
+    <div class="reveal-block">
+      <div class="label-small">IV · DIVINE ARCHETYPE</div>
+      <div class="archetype-name">${escapeHtml(o.divineArchetype)}</div>
+      <div class="archetype-desc">${escapeHtml(o.archetypeDescription)}</div>
+    </div>
+    <div class="block-divider"></div>
+    <div class="reveal-block">
+      <div class="label-small">V · PERSONAL MANDALA · 3D</div>
+      <div class="mandala-3d-container">
+        <canvas id="mandala-3d-canvas"></canvas>
+      </div>
+      <div class="mandala-hint">✦  DRAG TO ROTATE  ✦</div>
+    </div>
+    <div class="block-divider"></div>
+    <div class="reveal-block">
+      <div class="label-small">VI · MISSION</div>
+      <div class="mission-text">${escapeHtml(o.mission)}</div>
+    </div>
+    <div class="reveal-block">
+      <div class="label-small">VII · SACRED TRUTH</div>
+      <div class="truth-text">「${escapeHtml(o.sacredTruth)}」</div>
+      <div class="actions">
+        <button class="action-btn" id="btn-save">曼荼羅を保存</button>
+        <button class="action-btn" id="btn-share">共有</button>
+        <button class="action-btn" id="btn-again">再び無へ</button>
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => init3DMandala(o.mandalaParams), 3500);
+
+  setTimeout(() => {
+    const saveBtn = document.getElementById('btn-save');
+    const shareBtn = document.getElementById('btn-share');
+    const againBtn = document.getElementById('btn-again');
+    if (saveBtn) saveBtn.addEventListener('click', () => saveMandala(o));
+    if (shareBtn) shareBtn.addEventListener('click', () => shareOracle(o));
+    if (againBtn) againBtn.addEventListener('click', () => {
+      inputs.forEach(inp => inp.value = '');
+      updateProgress();
+      State.targetIntensity = 0.3;
+      ambient.setPhaseIntensity('intro');
+      goToPhase('intro');
+    });
+  }, 5500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 3D MANDALA SCENE
+// ═══════════════════════════════════════════════════════════════
+function init3DMandala(params) {
+  const canvas = document.getElementById('mandala-3d-canvas');
+  if (!canvas) return;
+
+  const mRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  mRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const resizeM = () => {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    mRenderer.setSize(rect.width, rect.width, false);
+  };
+  resizeM();
+
+  const mScene = new THREE.Scene();
+  const mCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  mCamera.position.set(0, 0, 10);
+
+  const layers = Math.max(5, Math.min(9, params.layers || 7));
+  let symmetry = Math.max(6, Math.min(12, params.symmetry || 8));
+  if (symmetry % 2 !== 0) symmetry++;
+  const primaryHue = (params.primaryHue || 45) / 360;
+  const secondaryHue = (params.secondaryHue || 200) / 360;
+  const complexity = Math.max(0.3, Math.min(0.9, params.complexity || 0.6));
+
+  const mandalaGroup = new THREE.Group();
+  mScene.add(mandalaGroup);
+
+  // Each layer = ring of points/petals at different Z
+  for (let layer = 0; layer < layers; layer++) {
+    const layerRadius = 1 + layer * 0.65;
+    const layerZ = (layer - layers/2) * 0.15;
+    const isAlt = layer % 2 === 1;
+    const hue = isAlt ? secondaryHue : primaryHue;
+
+    // Main ring of nodes
+    const nodeGeo = new THREE.BufferGeometry();
+    const nodePos = new Float32Array(symmetry * 3);
+    for (let i = 0; i < symmetry; i++) {
+      const a = (i / symmetry) * Math.PI * 2;
+      nodePos[i*3] = Math.cos(a) * layerRadius;
+      nodePos[i*3+1] = Math.sin(a) * layerRadius;
+      nodePos[i*3+2] = layerZ;
+    }
+    nodeGeo.setAttribute('position', new THREE.BufferAttribute(nodePos, 3));
+
+    const nodeColor = new THREE.Color().setHSL(hue, 0.75, 0.72);
+    const nodeMat = new THREE.PointsMaterial({
+      color: nodeColor,
+      size: 0.16 + complexity * 0.1,
+      transparent: true,
+      opacity: 1.0,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true
+    });
+    const nodes = new THREE.Points(nodeGeo, nodeMat);
+    nodes.userData.rotSpeed = (layer % 2 === 0 ? 1 : -1) * (0.15 + layer * 0.03);
+    mandalaGroup.add(nodes);
+
+    // Connecting ring (wireframe)
+    const ringGeo = new THREE.TorusGeometry(layerRadius, 0.012, 8, 96);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: nodeColor,
+      transparent: true,
+      opacity: 0.55
+    });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.z = layerZ;
+    mandalaGroup.add(ring);
+
+    // Petal lines
+    for (let i = 0; i < symmetry; i++) {
+      const a = (i / symmetry) * Math.PI * 2;
+      const lineGeo = new THREE.BufferGeometry();
+      const petalPos = new Float32Array(6);
+      petalPos[0] = 0; petalPos[1] = 0; petalPos[2] = layerZ;
+      petalPos[3] = Math.cos(a) * layerRadius;
+      petalPos[4] = Math.sin(a) * layerRadius;
+      petalPos[5] = layerZ;
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(petalPos, 3));
+      const lineMat = new THREE.LineBasicMaterial({
+        color: nodeColor,
+        transparent: true,
+        opacity: 0.35 + 0.25 * complexity
+      });
+      const line = new THREE.Line(lineGeo, lineMat);
+      mandalaGroup.add(line);
+    }
+  }
+
+  // Sacred center sphere
+  const coreGeo = new THREE.IcosahedronGeometry(0.3, 1);
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: 0xf3dca0,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.7
+  });
+  const core = new THREE.Mesh(coreGeo, coreMat);
+  mandalaGroup.add(core);
+
+  // Inner glow
+  const glowMat = new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float time;
+      void main() {
+        vec2 p = vUv - 0.5;
+        float d = length(p);
+        float pulse = 0.8 + 0.2 * sin(time * 1.2);
+        float core = smoothstep(0.5, 0.0, d) * pulse;
+        vec3 col = mix(vec3(0.95, 0.82, 0.55), vec3(1.0, 0.95, 0.8), core);
+        gl_FragColor = vec4(col, core * 0.7);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const glowSprite = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), glowMat);
+  mandalaGroup.add(glowSprite);
+  glowSprite.onBeforeRender = function() { this.lookAt(mCamera.position); };
+
+  // Orbiting particles
+  const orbitCount = symmetry * 8;
+  const orbitGeo = new THREE.BufferGeometry();
+  const orbitPos = new Float32Array(orbitCount * 3);
+  const orbitData = []; // radius, angle, zphase, speed
+  for (let i = 0; i < orbitCount; i++) {
+    const r = 2 + Math.random() * 4;
+    const a = Math.random() * Math.PI * 2;
+    const zp = Math.random() * Math.PI * 2;
+    orbitPos[i*3] = Math.cos(a) * r;
+    orbitPos[i*3+1] = Math.sin(a) * r;
+    orbitPos[i*3+2] = Math.sin(zp) * 0.5;
+    orbitData.push({ r, a, zp, speed: 0.1 + Math.random() * 0.3 });
+  }
+  orbitGeo.setAttribute('position', new THREE.BufferAttribute(orbitPos, 3));
+  const orbitMat = new THREE.PointsMaterial({
+    color: new THREE.Color().setHSL(primaryHue, 0.5, 0.8),
+    size: 0.06,
+    transparent: true,
+    opacity: 0.6,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const orbitPts = new THREE.Points(orbitGeo, orbitMat);
+  mandalaGroup.add(orbitPts);
+
+  // DRAG INTERACTION
+  let isDragging = false;
+  let prevX = 0, prevY = 0;
+  let targetRotX = 0, targetRotY = 0;
+  let autoRotate = true;
+
+  const onDown = (e) => {
+    isDragging = true;
+    autoRotate = false;
+    const pt = e.touches ? e.touches[0] : e;
+    prevX = pt.clientX; prevY = pt.clientY;
+    e.preventDefault();
+  };
+  const onMove = (e) => {
+    if (!isDragging) return;
+    const pt = e.touches ? e.touches[0] : e;
+    targetRotY += (pt.clientX - prevX) * 0.008;
+    targetRotX += (pt.clientY - prevY) * 0.008;
+    prevX = pt.clientX; prevY = pt.clientY;
+    e.preventDefault();
+  };
+  const onUp = () => { isDragging = false; };
+
+  canvas.addEventListener('mousedown', onDown);
+  canvas.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  canvas.addEventListener('touchstart', onDown, { passive: false });
+  canvas.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('touchend', onUp);
+
+  // ANIMATION
+  const mClock = new THREE.Clock();
+  let mandalaIntensity = 0;
+
+  function mAnimate() {
+    if (!document.getElementById('mandala-3d-canvas')) return;
+    const dt = mClock.getDelta();
+    const t = mClock.getElapsedTime();
+
+    mandalaIntensity = Math.min(1, mandalaIntensity + dt * 0.3);
+
+    if (autoRotate) {
+      targetRotY += dt * 0.15;
+      targetRotX = Math.sin(t * 0.2) * 0.15;
+    }
+
+    mandalaGroup.rotation.x += (targetRotX - mandalaGroup.rotation.x) * 0.05;
+    mandalaGroup.rotation.y += (targetRotY - mandalaGroup.rotation.y) * 0.05;
+
+    // Per-layer rotation
+    mandalaGroup.children.forEach((child, i) => {
+      if (child.userData.rotSpeed) {
+        child.rotation.z += dt * child.userData.rotSpeed;
+      }
+    });
+
+    // Core
+    core.rotation.x += dt * 0.3;
+    core.rotation.y += dt * 0.5;
+    core.scale.setScalar(0.8 + 0.2 * Math.sin(t * 1.5));
+
+    glowMat.uniforms.time.value = t;
+    glowSprite.scale.setScalar(0.5 + mandalaIntensity * 1.5);
+
+    // Orbit particles
+    const oAttr = orbitPts.geometry.attributes.position;
+    for (let i = 0; i < orbitCount; i++) {
+      const d = orbitData[i];
+      d.a += dt * d.speed;
+      oAttr.array[i*3] = Math.cos(d.a) * d.r;
+      oAttr.array[i*3+1] = Math.sin(d.a) * d.r;
+      oAttr.array[i*3+2] = Math.sin(d.zp + t * d.speed) * 0.8;
+    }
+    oAttr.needsUpdate = true;
+
+    // Fade in
+    mandalaGroup.scale.setScalar(0.5 + mandalaIntensity * 0.5);
+    mandalaGroup.traverse(obj => {
+      if (obj.material && obj.material.opacity !== undefined) {
+        // preserve relative opacity based on material's initial opacity
+      }
+    });
+
+    mRenderer.render(mScene, mCamera);
+    requestAnimationFrame(mAnimate);
+  }
+  mAnimate();
+
+  window.addEventListener('resize', resizeM);
+
+  mandalaScene = { renderer: mRenderer, scene: mScene, camera: mCamera, group: mandalaGroup };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SAVE MANDALA AS COMPOSED IMAGE
+// ═══════════════════════════════════════════════════════════════
+function saveMandala(o) {
+  const mandalaCanvas = document.getElementById('mandala-3d-canvas');
+  if (!mandalaCanvas) { toast('曼荼羅の準備中...'); return; }
+
+  // Force a render to ensure latest frame
+  if (mandalaScene) {
+    mandalaScene.renderer.render(mandalaScene.scene, mandalaScene.camera);
+  }
+
+  const W = 1080, H = 1620;
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const ctx = out.getContext('2d');
+
+  // Background gradient
+  const bg = ctx.createRadialGradient(W/2, H/2, 100, W/2, H/2, W);
+  bg.addColorStop(0, '#0a0a20');
+  bg.addColorStop(0.5, '#05050f');
+  bg.addColorStop(1, '#020208');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle noise grain
+  const imgData = ctx.getImageData(0, 0, W, H);
+  for (let i = 0; i < imgData.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 8;
+    imgData.data[i] += n; imgData.data[i+1] += n; imgData.data[i+2] += n;
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  // Top mark
+  ctx.fillStyle = '#c9a961';
+  ctx.font = '18px "Cinzel", serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('S H I N T A K U', W/2, 90);
+  ctx.font = '14px "Cinzel", serif';
+  ctx.fillStyle = '#6b5a38';
+  ctx.fillText('·  神  託  ·', W/2, 115);
+
+  // Cosmic name
+  ctx.fillStyle = '#f4f0e0';
+  ctx.font = 'bold 92px "Shippori Mincho B1", "Noto Serif JP", serif';
+  ctx.fillText(o.cosmicName, W/2, 220);
+
+  ctx.fillStyle = '#e8d19a';
+  ctx.font = '22px "Noto Serif JP", serif';
+  ctx.fillText(o.cosmicNameReading, W/2, 262);
+
+  ctx.fillStyle = '#8a8575';
+  ctx.font = 'italic 20px "Cormorant Garamond", serif';
+  ctx.fillText('— ' + (o.cosmicNameMeaning || '') + ' —', W/2, 295);
+
+  // Mandala
+  const mSize = 720;
+  const mX = (W - mSize) / 2;
+  const mY = 360;
+
+  // decorative ring around mandala
+  ctx.strokeStyle = 'rgba(201, 169, 97, 0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(W/2, mY + mSize/2, mSize/2 + 12, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([2, 6]);
+  ctx.beginPath(); ctx.arc(W/2, mY + mSize/2, mSize/2 + 24, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.drawImage(mandalaCanvas, mX, mY, mSize, mSize);
+
+  // Mission
+  ctx.fillStyle = '#c9a961';
+  ctx.font = '14px "Cinzel", serif';
+  ctx.fillText('·  M I S S I O N  ·', W/2, 1180);
+
+  ctx.fillStyle = '#f4f0e0';
+  ctx.font = '28px "Shippori Mincho B1", "Noto Serif JP", serif';
+  wrapText(ctx, o.mission, W/2, 1230, W - 200, 44);
+
+  // Truth
+  ctx.fillStyle = '#c9a961';
+  ctx.font = '14px "Cinzel", serif';
+  ctx.fillText('·  S A C R E D  T R U T H  ·', W/2, 1380);
+
+  ctx.fillStyle = '#e8d19a';
+  ctx.font = 'italic 24px "Cormorant Garamond", serif';
+  wrapText(ctx, '「' + (o.sacredTruth || '') + '」', W/2, 1430, W - 200, 36);
+
+  // Bottom
+  ctx.fillStyle = '#6b5a38';
+  ctx.font = '12px "Cinzel", serif';
+  ctx.fillText('OPVS · AI ORACLE · CLAUDE OPUS · MMXXVI', W/2, H - 50);
+
+  // Convert to data URL (works even in sandboxed iframes) and show in modal
+  const dataUrl = out.toDataURL('image/png');
+  showImageModal(dataUrl, o);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODAL SYSTEM (fallback for sandboxed environments)
+// ═══════════════════════════════════════════════════════════════
+function openModal(innerHtml) {
+  const modal = document.getElementById('modal');
+  const panel = document.getElementById('modal-panel');
+  panel.innerHTML = innerHtml;
+  modal.classList.add('show');
+  // close on backdrop click
+  modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+function showImageModal(dataUrl, o) {
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const saveInstr = isMobile
+    ? '画像を<b style="color:#f3dca0">長押し</b>して<br>「写真に追加」または「画像を保存」を選択'
+    : '画像を<b style="color:#f3dca0">右クリック</b>して<br>「名前を付けて画像を保存」を選択';
+
+  openModal(`
+    <div class="modal-title">V · MANDALA</div>
+    <div class="modal-subtitle">${escapeHtml(o.cosmicName)}</div>
+    <img class="modal-img" src="${dataUrl}" alt="mandala" id="modal-img">
+    <div class="modal-instruction">${saveInstr}</div>
+    <div class="modal-actions">
+      <button class="modal-btn" id="modal-try-dl">ダウンロード試行</button>
+      <button class="modal-btn primary" id="modal-close">閉じる</button>
+    </div>
+  `);
+
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('modal-try-dl').onclick = () => {
+    try {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `shintaku-${(o.cosmicName || 'genesis')}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('ダウンロードが開始されない場合は画像を長押し');
+    } catch(e) {
+      toast('画像を長押しして保存してください');
+    }
+  };
+}
+
+function showTextModal(text, o) {
+  openModal(`
+    <div class="modal-title">VI · SHARE</div>
+    <div class="modal-subtitle">神託の言葉</div>
+    <textarea class="modal-textarea" id="modal-textarea" readonly>${escapeHtml(text)}</textarea>
+    <div class="modal-instruction" style="text-align:center;border-left:none;border-top:1px solid var(--sacred-gold);border-bottom:1px solid var(--sacred-gold);padding:10px 0;">
+      テキストを<b style="color:#f3dca0">長押しまたはタップ</b>して<br>全選択 → コピーしてSNSへ
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" id="modal-copy">コピー試行</button>
+      <button class="modal-btn" id="modal-close2">閉じる</button>
+    </div>
+  `);
+
+  const ta = document.getElementById('modal-textarea');
+  // auto-select on focus
+  ta.addEventListener('focus', () => ta.select());
+  ta.addEventListener('click', () => ta.select());
+
+  document.getElementById('modal-close2').onclick = closeModal;
+  document.getElementById('modal-copy').onclick = async () => {
+    ta.select();
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch(e) {
+      try {
+        ok = document.execCommand('copy');
+      } catch(e2) { ok = false; }
+    }
+    toast(ok ? '✧ コピーしました ✧' : 'テキストを長押しでコピーしてください');
+  };
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  if (!text) return;
+  const chars = text.split('');
+  let line = '';
+  const lines = [];
+  for (const ch of chars) {
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+      lines.push(line);
+      line = ch;
+    } else line = test;
+  }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+}
+
+async function shareOracle(o) {
+  const text = `『神託』より授かりし宇宙名\n\n◆ ${o.cosmicName}（${o.cosmicNameReading}）\n  ${o.cosmicNameMeaning}\n\n◆ 起源神話\n${o.originMyth}\n\n◆ 神格: ${o.divineArchetype}\n◆ 使命: ${o.mission}\n◆ 真理: 「${o.sacredTruth}」\n\n— SHINTAKU · AI Oracle · MMXXVI —\n#神託 #CosmicGenesis`;
+
+  // Try native share first
+  try {
+    if (navigator.share) {
+      await navigator.share({ text, title: '神託 SHINTAKU' });
+      return;
+    }
+  } catch(e) { /* user cancelled or not allowed */ }
+
+  // Always show modal as reliable fallback
+  showTextModal(text, o);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+// Give a small visual nudge that this is interactive
+setTimeout(() => {
+  if (State.phase === 'intro') {
+    const btn = document.getElementById('btn-begin');
+    btn.style.transition = 'transform 0.3s';
+    btn.style.transform = 'scale(1.03)';
+    setTimeout(() => btn.style.transform = 'scale(1)', 300);
+  }
+}, 6000);
+
+</script>
+</body>
+</html>

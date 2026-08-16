@@ -1,0 +1,7 @@
+# wrangler pages dev でローカル動作確認する際に .dev.vars としてコピーし、値を埋めてください
+# 本番環境の値は Cloudflare Dashboard の Pages プロジェクト設定 (Settings > Environment variables)
+# または `wrangler pages secret put ANTHROPIC_API_KEY --project-name=shintaku` で設定します。
+
+ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+# 省略時は claude-opus-4-7 が使われます
+ANTHROPIC_MODEL=claude-opus-4-7
